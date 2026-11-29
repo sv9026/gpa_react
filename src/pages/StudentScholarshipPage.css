@@ -1,0 +1,59 @@
+.scholarship-page {
+  min-height: 60vh;
+  padding: clamp(2rem, 5vw, 4rem) 1rem 5rem;
+  background: #f3f6f8;
+}
+
+.scholarship-heading,
+.scholarship-dashboard {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+}
+
+.scholarship-heading { margin-bottom: 1.5rem; }
+.scholarship-heading h1 { margin: 0.3rem 0; color: #123553; }
+.scholarship-login-guidance {
+  max-width: 680px;
+  margin: .25rem 0 1.25rem;
+  padding: .85rem 1rem;
+  border: 1px solid #dce5eb;
+  border-left: 4px solid #b9783f;
+  border-radius: 0 10px 10px 0;
+  background: #fff;
+  color: #526272;
+  font-size: .95rem;
+  line-height: 1.55;
+}
+.scholarship-card {
+  width: min(900px, 100%);
+  margin: 0 auto 1.25rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid #dce5eb;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgb(18 53 83 / 6%);
+}
+.scholarship-dashboard .scholarship-card { width: 100%; }
+.scholarship-card h2 { margin-top: 0; color: #123553; }
+.scholarship-card-heading { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
+.scholarship-card-heading p { margin-top: 0; color: #647383; }
+.scholarship-profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem 1rem; margin: 1rem 0; }
+.scholarship-profile-grid > div { min-width: 0; padding: .8rem; border-radius: 10px; background: #f4f7f9; }
+.scholarship-profile-grid dt { color: #617283; font-size: .82rem; }
+.scholarship-profile-grid dd { margin: .25rem 0 0; overflow-wrap: anywhere; font-weight: 650; color: #193b58; }
+.scholarship-application-form { max-width: 680px; }
+.scholarship-status { padding: .8rem 1rem; border-radius: 9px; background: #eef4f7; color: #123553; font-weight: 700; }
+.scholarship-status.status-dsw_accepted { background: #e8f6ed; color: #17613a; }
+.scholarship-status.status-dsw_provisionally_accepted { background: #edf5f8; color: #20546f; }
+.scholarship-status.status-dsw_correction_required,
+.scholarship-status.status-returned_by_clerk,
+.scholarship-status.status-institution_rejected { background: #fff3e8; color: #87420c; }
+.scholarship-history { display: grid; gap: .75rem; padding-left: 1.4rem; }
+.scholarship-history li { padding-left: .25rem; }
+.scholarship-history time { display: block; color: #647383; font-size: .84rem; }
+.scholarship-history p { margin: .25rem 0; }
+
+@media (max-width: 640px) {
+  .scholarship-profile-grid { grid-template-columns: 1fr; }
+  .scholarship-card-heading { flex-direction: column; }
+}
