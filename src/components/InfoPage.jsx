@@ -7,10 +7,11 @@ import ProgramCards from "./ProgramCards.jsx";
 import SiteLink from "./SiteLink.jsx";
 import { useLanguage } from "../context/LanguageContext.jsx";
 import { useSiteContent } from "../context/SiteContentContext.jsx";
+import { siteConfig } from "../data/siteConfig.js";
 
 export default function InfoPage({ path, setPage, searchQuery = "", children }) {
   const { t } = useLanguage();
-  const { content, error, loading } = useSiteContent();
+  const { content, loading } = useSiteContent();
   const info = pageContent[path];
 
   return (
@@ -24,19 +25,28 @@ export default function InfoPage({ path, setPage, searchQuery = "", children }) 
         </div>
       </section>
       <section className="shell interior-content">
+        {path === "/contact" && (
+          <address className="official-contact-details">
+            <strong>{t(content?.institutionName || siteConfig.institutionName)}</strong>
+            <span>{t("Official address")}:</span>
+            {(content?.addressLines?.length ? content.addressLines : siteConfig.addressLines).map((line) => <span key={line}>{line}</span>)}
+            {content?.officeEmail && <a href={`mailto:${content.officeEmail}`}>{t("Official email")}: {content.officeEmail}</a>}
+            {content?.officePhone && <a href={`tel:${content.officePhone.replace(/[^\d+]/g, "")}`}>{t("Office phone")}: {content.officePhone}</a>}
+            {content?.officeHours && <span>{t("Office hours")}: {content.officeHours}</span>}
+          </address>
+        )}
         {path === "/departments" && <ProgramCards />}
         {path === "/notices" && <NoticeList initialFilter={searchQuery} setPage={setPage} />}
         {path === "/gallery" && (
           <div className="gallery-grid">
             {loading && <p role="status">Loading gallery…</p>}
-            {error && <p className="api-error" role="alert">{t("Gallery photos could not be loaded. Please try again later.")}</p>}
             {content?.gallery.map((image) => (
               <figure className="gallery-item" key={image.id}>
                 <img src={image.imageUrl} alt={image.altText} loading="lazy" />
                 <figcaption>{image.caption}</figcaption>
               </figure>
             ))}
-            {!loading && !error && content?.gallery.length === 0 && <p>{t("No official campus photos are currently available.")}</p>}
+            {!loading && content?.gallery.length === 0 && <p>{t("No official campus photos are currently available.")}</p>}
           </div>
         )}
         {info.sections.length > 0 && (
@@ -50,6 +60,19 @@ export default function InfoPage({ path, setPage, searchQuery = "", children }) 
           </div>
         )}
         {path === "/contact" && <ContactForm />}
+        {path === "/contact" && (
+          <section className="contact-map" aria-labelledby="contact-map-heading">
+            <h2 id="contact-map-heading">{t("Find us")}</h2>
+            <iframe
+              title={t("Google Maps location for Government Polytechnic Ayodhya")}
+              src={content?.googleMapsEmbedUrl || siteConfig.googleMapsEmbedUrl}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+            />
+            <a href={content?.googleMapsUrl || siteConfig.googleMapsUrl} target="_blank" rel="noopener noreferrer">{t("Open in Google Maps")} ↗</a>
+          </section>
+        )}
         {children}
         {path === "/admissions" && <SiteLink className="button button-primary" to="/notices" setPage={setPage}>{t("View current notices")} <Arrow /></SiteLink>}
         {path === "/training-placement" && <SiteLink className="button button-primary" to="/notices" setPage={setPage}>{t("Browse institute notices")} <Arrow /></SiteLink>}

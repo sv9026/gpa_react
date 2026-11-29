@@ -5,6 +5,7 @@ import { useLanguage } from "../context/LanguageContext.jsx";
 import { useSiteContent } from "../context/SiteContentContext.jsx";
 
 const blankForm = {
+  institutionName: "",
   principalName: "",
   principalTitle: "",
   principalMessage: "",
@@ -12,8 +13,17 @@ const blankForm = {
   logoImageUrl: "",
   heroImageUrl: "",
   heroImageAlt: "",
+  aictePermanentId: "",
+  bteupInstituteCode: "",
+  officeEmail: "",
+  officePhone: "",
+  officeHours: "",
+  addressLines: "",
+  googleMapsEmbedUrl: "",
+  googleMapsUrl: "",
   gallery: [],
   socialLinks: [],
+  quickLinks: [],
 };
 
 export default function SiteContentManager({ token, onSessionChange }) {
@@ -28,6 +38,7 @@ export default function SiteContentManager({ token, onSessionChange }) {
   useEffect(() => {
     if (!content) return;
     setForm({
+      institutionName: content.institutionName || "",
       principalName: content.principalName,
       principalTitle: content.principalTitle,
       principalMessage: content.principalMessage,
@@ -35,6 +46,14 @@ export default function SiteContentManager({ token, onSessionChange }) {
       logoImageUrl: content.logoImageUrl || "",
       heroImageUrl: content.heroImageUrl,
       heroImageAlt: content.heroImageAlt,
+      aictePermanentId: content.aictePermanentId || "",
+      bteupInstituteCode: content.bteupInstituteCode || "",
+      officeEmail: content.officeEmail || "",
+      officePhone: content.officePhone || "",
+      officeHours: content.officeHours || "",
+      addressLines: (content.addressLines || []).join("\n"),
+      googleMapsEmbedUrl: content.googleMapsEmbedUrl || "",
+      googleMapsUrl: content.googleMapsUrl || "",
       gallery: content.gallery.map((image) => ({
         uiId: crypto.randomUUID(),
         imageUrl: image.imageUrl,
@@ -45,6 +64,13 @@ export default function SiteContentManager({ token, onSessionChange }) {
         uiId: crypto.randomUUID(),
         label: link.label,
         url: link.url,
+      })),
+      quickLinks: (content.quickLinks || []).map((link) => ({
+        uiId: crypto.randomUUID(),
+        label: link.label,
+        hindiLabel: link.hindiLabel || "",
+        url: link.url,
+        logoUrl: link.logoUrl || "",
       })),
     });
   }, [content]);
@@ -122,6 +148,27 @@ export default function SiteContentManager({ token, onSessionChange }) {
     }));
   }
 
+  function addQuickLink() {
+    setForm((current) => ({
+      ...current,
+      quickLinks: [...current.quickLinks, { uiId: crypto.randomUUID(), label: "", hindiLabel: "", url: "", logoUrl: "" }],
+    }));
+  }
+
+  function updateQuickLink(uiId, key, value) {
+    setForm((current) => ({
+      ...current,
+      quickLinks: current.quickLinks.map((link) => link.uiId === uiId ? { ...link, [key]: value } : link),
+    }));
+  }
+
+  function removeQuickLink(uiId) {
+    setForm((current) => ({
+      ...current,
+      quickLinks: current.quickLinks.filter((link) => link.uiId !== uiId),
+    }));
+  }
+
   async function save(event) {
     event.preventDefault();
     setError("");
@@ -132,8 +179,10 @@ export default function SiteContentManager({ token, onSessionChange }) {
         ...form,
         principalPhotoUrl: form.principalPhotoUrl || null,
         logoImageUrl: form.logoImageUrl || null,
+        addressLines: form.addressLines.split(/\r?\n/).map((line) => line.trim()).filter(Boolean),
         gallery: form.gallery.map(({ imageUrl, altText, caption }) => ({ imageUrl, altText, caption })),
         socialLinks: form.socialLinks.map(({ label, url }) => ({ label, url })),
+        quickLinks: form.quickLinks.map(({ label, hindiLabel, url, logoUrl }) => ({ label, hindiLabel, url, logoUrl })),
       };
       await apiRequest("/admin/site-content", { token, method: "PUT", body });
       await refresh();
@@ -153,12 +202,26 @@ export default function SiteContentManager({ token, onSessionChange }) {
   return (
     <section className="staff-panel">
       <div className="staff-panel-heading">
-        <div><p className="staff-eyebrow">PUBLIC WEBSITE</p><h2>Principal profile, logo, hero, gallery and social links</h2></div>
+        <div><p className="staff-eyebrow">PUBLIC WEBSITE</p><h2>Institute name, official IDs, contact details, links, media and social content</h2></div>
       </div>
       {loading && !content && <p role="status">{t("Loading website content…")}</p>}
       {contentError && <p className="staff-message is-error" role="alert">{t("Website content could not be loaded. Existing content remains visible where available. Please try again later.")}</p>}
       {content && (
         <form className="staff-form staff-form-grid" onSubmit={save}>
+          <div className="staff-field-wide staff-gallery-editor">
+            <div className="staff-panel-heading"><h3>Institute identity and contact</h3></div>
+            <div className="staff-form-grid">
+              <label>Institution name<input required maxLength={180} value={form.institutionName} onChange={(event) => setForm({ ...form, institutionName: event.target.value })} /></label>
+              <label>AICTE Permanent ID<input maxLength={100} value={form.aictePermanentId} onChange={(event) => setForm({ ...form, aictePermanentId: event.target.value })} /></label>
+              <label>BTEUP Institute Code<input maxLength={100} value={form.bteupInstituteCode} onChange={(event) => setForm({ ...form, bteupInstituteCode: event.target.value })} /></label>
+              <label>Official office email<input type="email" maxLength={254} value={form.officeEmail} onChange={(event) => setForm({ ...form, officeEmail: event.target.value })} /></label>
+              <label>Office phone<input maxLength={80} value={form.officePhone} onChange={(event) => setForm({ ...form, officePhone: event.target.value })} /></label>
+              <label>Office hours<input maxLength={180} value={form.officeHours} onChange={(event) => setForm({ ...form, officeHours: event.target.value })} /></label>
+              <label className="staff-field-wide">Official address (one line per row)<textarea maxLength={900} rows={3} value={form.addressLines} onChange={(event) => setForm({ ...form, addressLines: event.target.value })} /></label>
+              <label className="staff-field-wide">Google Maps embed URL<input type="url" maxLength={2048} value={form.googleMapsEmbedUrl} onChange={(event) => setForm({ ...form, googleMapsEmbedUrl: event.target.value })} /></label>
+              <label className="staff-field-wide">Google Maps link<input type="url" maxLength={2048} value={form.googleMapsUrl} onChange={(event) => setForm({ ...form, googleMapsUrl: event.target.value })} /></label>
+            </div>
+          </div>
           <label>Principal name<input required maxLength={120} value={form.principalName} onChange={(event) => setForm({ ...form, principalName: event.target.value })} /></label>
           <label>Principal title<input required maxLength={180} value={form.principalTitle} onChange={(event) => setForm({ ...form, principalTitle: event.target.value })} /></label>
           <label className="staff-field-wide">Principal message<textarea required maxLength={5000} rows={5} value={form.principalMessage} onChange={(event) => setForm({ ...form, principalMessage: event.target.value })} /></label>
@@ -177,6 +240,19 @@ export default function SiteContentManager({ token, onSessionChange }) {
                 <label>Platform or label<input required maxLength={60} value={link.label} onChange={(event) => updateSocialLink(link.uiId, "label", event.target.value)} /></label>
                 <label>HTTPS URL<input required type="url" maxLength={2048} placeholder="https://…" value={link.url} onChange={(event) => updateSocialLink(link.uiId, "url", event.target.value)} /></label>
                 <button type="button" className="staff-button staff-button-danger" onClick={() => removeSocialLink(link.uiId)}>Remove</button>
+              </div>
+            ))}
+          </div>
+
+          <div className="staff-field-wide staff-gallery-editor">
+            <div className="staff-panel-heading"><h3>Homepage quick links</h3><button type="button" className="staff-button staff-button-quiet" onClick={addQuickLink} disabled={form.quickLinks.length >= 20}>Add quick link</button></div>
+            {form.quickLinks.map((link) => (
+              <div className="staff-social-row quick-link-admin-row" key={link.uiId}>
+                <label>English label<input required maxLength={120} value={link.label} onChange={(event) => updateQuickLink(link.uiId, "label", event.target.value)} /></label>
+                <label>Hindi label<input maxLength={120} value={link.hindiLabel} onChange={(event) => updateQuickLink(link.uiId, "hindiLabel", event.target.value)} /></label>
+                <label>HTTPS URL<input required type="url" maxLength={2048} placeholder="https://…" value={link.url} onChange={(event) => updateQuickLink(link.uiId, "url", event.target.value)} /></label>
+                <label>Logo image URL (optional)<input type="text" maxLength={2048} placeholder="https://… or /api/media/…" value={link.logoUrl || ""} onChange={(event) => updateQuickLink(link.uiId, "logoUrl", event.target.value)} /></label>
+                <button type="button" className="staff-button staff-button-danger" onClick={() => removeQuickLink(link.uiId)}>Remove</button>
               </div>
             ))}
           </div>

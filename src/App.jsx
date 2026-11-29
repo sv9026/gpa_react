@@ -25,6 +25,7 @@ import StudentScholarshipPage from "./pages/StudentScholarshipPage.jsx";
 import NoticeDetailPage from "./pages/NoticeDetailPage.jsx";
 import StaffDirectoryPage from "./pages/StaffDirectoryPage.jsx";
 import SiteMenuPage from "./pages/SiteMenuPage.jsx";
+import SitemapPage from "./pages/SitemapPage.jsx";
 import { useLanguage } from "./context/LanguageContext.jsx";
 import { apiRequest } from "./api/client.js";
 
@@ -75,6 +76,7 @@ const pageComponents = {
   "/contact": ContactPage,
   "/grievance": GrievancePage,
   "/scholarship": StudentScholarshipPage,
+  "/sitemap": SitemapPage,
 };
 
 function routeFromHash() {
@@ -195,19 +197,20 @@ export default function App() {
 
   return (
     <>
-      {page === "/" ? null : notices}
       <Header page={page} setPage={setPage} onSearch={setSearchQuery} />
-      {page === "/" ? (
-        <HomePage setPage={setPage} />
-      ) : PageComponent ? (
-        <PageComponent setPage={setPage} searchQuery={searchQuery} />
-      ) : noticeId ? (
-        <NoticeDetailPage noticeId={noticeId} setPage={setPage} />
-      ) : siteMenuId ? (
-        <SiteMenuPage itemId={siteMenuId} setPage={setPage} />
-      ) : (
-        <NotFoundPage setPage={setPage} />
-      )}
+      <div id="main-content" tabIndex="-1">
+        {page === "/" ? (
+          <HomePage setPage={setPage} />
+        ) : PageComponent ? (
+          <PageComponent setPage={setPage} searchQuery={searchQuery} />
+        ) : noticeId ? (
+          <NoticeDetailPage noticeId={noticeId} setPage={setPage} />
+        ) : siteMenuId ? (
+          <SiteMenuPage itemId={siteMenuId} setPage={setPage} />
+        ) : (
+          <NotFoundPage setPage={setPage} />
+        )}
+      </div>
       <Footer setPage={setPage} />
     </>
   );

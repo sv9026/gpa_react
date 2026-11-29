@@ -4,24 +4,22 @@ import Arrow from "./Arrow.jsx";
 import { useLanguage } from "../context/LanguageContext.jsx";
 import { apiRequest } from "../api/client.js";
 
-export default function ProgramCards({ fallbackOnError = false }) {
+export default function ProgramCards() {
   const { t } = useLanguage();
-  const [departments, setDepartments] = useState(fallbackOnError ? programs : []);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const [departments, setDepartments] = useState(programs);
 
   useEffect(() => {
     const controller = new AbortController();
     apiRequest("/departments", { signal: controller.signal })
-      .then(setDepartments)
+      .then((items) => {
+        if (Array.isArray(items)) setDepartments(items);
+      })
       .catch((requestError) => {
         if (requestError.name !== "AbortError") {
-          setError(true);
+          console.warn("Department list unavailable; showing built-in department information.", requestError);
+          setDepartments(programs);
         }
       })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
-      });
     return () => controller.abort();
   }, []);
 
@@ -33,15 +31,14 @@ export default function ProgramCards({ fallbackOnError = false }) {
       icon: existing?.icon || "◈",
       qualification: existing?.qualification || "Department",
       slug: existing?.slug || null,
+      description: department.description || existing?.description || "",
       iconIndex: index,
     };
   });
 
   return (
     <div className="program-grid">
-      {loading && <p role="status">{t("Loading current department information…")}</p>}
-      {error && !fallbackOnError && <p role="alert">{t("Department information could not be loaded. Please try again later.")}</p>}
-      {!loading && !error && cards.length === 0 && <p className="empty-state">{t("No departments are currently listed.")}</p>}
+      {cards.length === 0 && <p className="empty-state">{t("No departments are currently listed.")}</p>}
       {cards.map((program) => (
         <article className="program-card" key={program.code}>
           <div className={`program-icon icon-${program.iconIndex % 4}`}>{program.icon}</div>

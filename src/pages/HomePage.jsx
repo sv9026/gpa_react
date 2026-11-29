@@ -3,14 +3,17 @@ import Arrow from "../components/Arrow.jsx";
 import NoticeList from "../components/NoticeList.jsx";
 import PrincipalMessage from "../components/PrincipalMessage.jsx";
 import ProgramCards from "../components/ProgramCards.jsx";
+import QuickLinksCarousel from "../components/QuickLinksCarousel.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
 import SiteLink from "../components/SiteLink.jsx";
 import { useLanguage } from "../context/LanguageContext.jsx";
 import { useSiteContent } from "../context/SiteContentContext.jsx";
+import { siteConfig } from "../data/siteConfig.js";
 
 export default function HomePage({ setPage }) {
   const { t } = useLanguage();
   const { content } = useSiteContent();
+  const quickLinks = content?.quickLinks?.length ? content.quickLinks : siteConfig.quickLinks;
   return (
     <main>
       <section className="hero">
@@ -38,12 +41,17 @@ export default function HomePage({ setPage }) {
         </div>
       </section>
 
+      <section className="section shell notice-section notice-board-home">
+        <SectionHeading eyebrow="Official institute notices" title="Notice board" action={{ href: "#/notices", label: "All notices" }} setPage={setPage} />
+        <NoticeList compact setPage={setPage} />
+      </section>
+
       <PrincipalMessage />
 
       <section className="section shell study-section">
         <SectionHeading eyebrow="Learning with purpose" title="Find your field." action={{ href: "#/departments", label: "View all departments" }} setPage={setPage} />
         <p className="section-intro">{t("Technical learning that connects strong foundations with the world beyond the classroom.")}</p>
-        <ProgramCards fallbackOnError />
+        <ProgramCards />
       </section>
 
       <section className="impact-section">
@@ -57,10 +65,7 @@ export default function HomePage({ setPage }) {
         <div className="impact-note"><span>ज्ञान</span><small>कर्मेशु कौशलम्</small></div>
       </section>
 
-      <section className="section shell notice-section">
-        <SectionHeading eyebrow="Official institute notices" title="Notice board" action={{ href: "#/notices", label: "All notices" }} setPage={setPage} />
-        <NoticeList compact setPage={setPage} />
-      </section>
+      <QuickLinksCarousel links={quickLinks} />
 
       <section className="admission-banner">
         <div className="shell admission-inner">

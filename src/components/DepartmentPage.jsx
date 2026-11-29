@@ -1,12 +1,36 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { departments } from "../data/departments.js";
 import ProfileCard from "./ProfileCard.jsx";
 import SiteLink from "./SiteLink.jsx";
 import { useLanguage } from "../context/LanguageContext.jsx";
+import { apiRequest } from "../api/client.js";
 
 export default function DepartmentPage({ departmentId, setPage }) {
   const { t } = useLanguage();
   const department = departments[departmentId];
+  const [departmentData, setDepartmentData] = useState(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    apiRequest("/departments", { signal: controller.signal })
+      .then((items) => {
+        const current = items.find((item) => item.code === department.code);
+        setDepartmentData(current || null);
+      })
+      .catch((requestError) => {
+        if (requestError.name !== "AbortError") {
+          console.warn("Department intake details unavailable; static department information remains visible.", requestError);
+        }
+      });
+    return () => controller.abort();
+  }, [department.code]);
+
+  const intakeRows = [
+    ["Regular sanctioned seats", departmentData?.regularSeats],
+    ["EWS seats", departmentData?.ewsSeats],
+    ["TFW seats", departmentData?.tfwSeats],
+    ["Lateral-entry seats", departmentData?.lateralEntrySeats],
+  ].filter(([, seats]) => Number.isInteger(seats) && seats >= 0);
 
   return (
     <main>
@@ -34,6 +58,23 @@ export default function DepartmentPage({ departmentId, setPage }) {
         <h2>{t("Explore")} {t(department.name)}</h2>
         <p>{t("Combine classroom learning with practical activities, teamwork and projects. Contact the institute to confirm current programme details, facilities and admission requirements.")}</p>
       </section>
+
+      {intakeRows.length > 0 && (
+        <section className="department-intake" aria-labelledby="department-intake-heading">
+          <div className="shell">
+            <p className="eyebrow">{t("Admissions")}</p>
+            <h2 id="department-intake-heading">{t("Sanctioned intake")}</h2>
+            <table className="intake-table">
+              <thead><tr><th scope="col">{t("Seat category")}</th><th scope="col">{t("Seats")}</th></tr></thead>
+              <tbody>
+                {intakeRows.map(([label, seats]) => (
+                  <tr key={label}><th scope="row">{t(label)}</th><td>{seats.toLocaleString()}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       <section id="training-placement" className="shell tpo-section">
         <div className="tpo-heading">

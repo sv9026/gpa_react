@@ -7,20 +7,29 @@ import SiteLink from "./SiteLink.jsx";
 import { useLanguage } from "../context/LanguageContext.jsx";
 import { useSiteContent } from "../context/SiteContentContext.jsx";
 import { apiRequest } from "../api/client.js";
+import { siteConfig } from "../data/siteConfig.js";
 
 export default function Header({ page, setPage, onSearch }) {
   const { language, setLanguage, t } = useLanguage();
   const { content } = useSiteContent();
+  const institutionName = content?.institutionName || siteConfig.institutionName;
+  const departmentName = siteConfig.departmentName;
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [theme, setTheme] = useState(() => localStorage.getItem("gp-theme") || "navy");
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem("gp-dark-mode") === "true");
+  const [highContrast, setHighContrast] = useState(() => localStorage.getItem("gp-high-contrast") === "true");
+  const fontScaleOptions = [0.9, 1, 1.1];
+  const [fontScale, setFontScale] = useState(() => {
+    const savedScale = Number(localStorage.getItem("gp-font-scale"));
+    return fontScaleOptions.includes(savedScale) ? savedScale : 1;
+  });
   const [principalEmail, setPrincipalEmail] = useState("");
   const [siteMenu, setSiteMenu] = useState([]);
   const [leadershipProfiles, setLeadershipProfiles] = useState([]);
   const navRef = useRef(null);
-  const contactEmail = principalEmail || "gpayodhya62@gmail.com";
+  const contactEmail = principalEmail || siteConfig.principalEmail;
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -31,6 +40,16 @@ export default function Header({ page, setPage, onSearch }) {
     document.documentElement.dataset.mode = darkMode ? "dark" : "light";
     localStorage.setItem("gp-dark-mode", String(darkMode));
   }, [darkMode]);
+
+  useEffect(() => {
+    document.documentElement.dataset.contrast = highContrast ? "high" : "normal";
+    localStorage.setItem("gp-high-contrast", String(highContrast));
+  }, [highContrast]);
+
+  useEffect(() => {
+    document.documentElement.style.zoom = String(fontScale);
+    localStorage.setItem("gp-font-scale", String(fontScale));
+  }, [fontScale]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -90,20 +109,41 @@ export default function Header({ page, setPage, onSearch }) {
     setMenuOpen(false);
   }
 
+  function skipToMainContent(event) {
+    event.preventDefault();
+    const mainContent = document.getElementById("main-content");
+    mainContent?.focus({ preventScroll: true });
+    mainContent?.scrollIntoView({ behavior: "smooth" });
+  }
+
   return (
     <>
+      <a className="skip-link" href="#main-content" onClick={skipToMainContent}>{t("Skip to Main Content")}</a>
       <div className="topline">
         <div className="shell topline-inner">
           <div className="topline-identity">
             <img className="up-gov-emblem" src="/up-gov-logo.png" alt="Government of Uttar Pradesh emblem" />
-            <span>{t("Government of Uttar Pradesh")} <i>•</i> {t("Technical Education")}</span>
+            <span>{t("Government of Uttar Pradesh")} <i>•</i> {t(departmentName)}</span>
           </div>
           <div className="top-links">
             <a className="principal-email" href={`mailto:${contactEmail}`}>
               <span className="principal-email-label">{t("Principal email")}: </span>
               <span>{contactEmail}</span>
             </a>
-            <span className="accessibility">A− <b>A</b> A+</span>
+            <div className="accessibility" role="group" aria-label={t("Font size controls")}>
+              {fontScaleOptions.map((scale, index) => (
+                <button
+                  type="button"
+                  key={scale}
+                  aria-label={t(["Decrease font size", "Default font size", "Increase font size"][index])}
+                  aria-pressed={fontScale === scale}
+                  disabled={fontScale === scale}
+                  onClick={() => setFontScale(scale)}
+                >
+                  {["A−", "A", "A+"][index]}
+                </button>
+              ))}
+            </div>
             <details className="settings-menu">
               <summary aria-label={t("Display settings")}><span aria-hidden="true">⚙</span></summary>
               <div className="settings-popover">
@@ -117,6 +157,9 @@ export default function Header({ page, setPage, onSearch }) {
                 </label>
                 <button className="mode-toggle" type="button" aria-pressed={darkMode} onClick={() => setDarkMode(!darkMode)}>
                   <span aria-hidden="true">{darkMode ? "☼" : "◐"}</span> {darkMode ? t("Light mode") : t("Dark mode")}
+                </button>
+                <button className="mode-toggle" type="button" aria-pressed={highContrast} onClick={() => setHighContrast(!highContrast)}>
+                  {highContrast ? t("Standard contrast") : t("High contrast")}
                 </button>
                 <button className="language-toggle" type="button" onClick={() => setLanguage(language === "en" ? "hi" : "en")} aria-label={language === "en" ? t("Switch to Hindi") : t("Switch to English")}>
                   {language === "en" ? "हिन्दी" : "English"}
@@ -136,13 +179,19 @@ export default function Header({ page, setPage, onSearch }) {
       </div>
       <header className="site-header">
         <div className="shell brand-row">
-          <SiteLink className="brand" to="/" setPage={setPage} aria-label={t("Government Polytechnic Ayodhya home")}>
+          <SiteLink className="brand" to="/" setPage={setPage} aria-label={`${institutionName} ${t("Home")}`}>
             <SiteLogo src={content?.logoImageUrl} />
             <span className="brand-copy">
               <span className="brand-kicker">{t("राजकीय पॉलिटेक्निक, अयोध्या")}</span>
-              <strong>{t("Government Polytechnic")}</strong>
+              <strong>{t(institutionName)}</strong>
               <span>{t("Ayodhya, Uttar Pradesh")}</span>
               <span className="brand-motto">कर्मेशु कौशलम्</span>
+              {(content?.aictePermanentId || content?.bteupInstituteCode || siteConfig.aictePermanentId || siteConfig.bteupInstituteCode) && (
+                <span className="brand-identifiers">
+                  {(content?.aictePermanentId || siteConfig.aictePermanentId) && <span>{t("AICTE Permanent ID")}: {content?.aictePermanentId || siteConfig.aictePermanentId}</span>}
+                  {(content?.bteupInstituteCode || siteConfig.bteupInstituteCode) && <span>{t("BTEUP Institute Code")}: {content?.bteupInstituteCode || siteConfig.bteupInstituteCode}</span>}
+                </span>
+              )}
             </span>
           </SiteLink>
           <div className="brand-actions">

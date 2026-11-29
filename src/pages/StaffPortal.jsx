@@ -508,9 +508,22 @@ function emptyAccountForm() {
   return { fullName: "", email: "", password: "", role: "HOD", departmentId: "", active: true, canManageNotices: false };
 }
 
+function emptyDepartmentForm() {
+  return {
+    code: "",
+    name: "",
+    description: "",
+    active: true,
+    regularSeats: "",
+    ewsSeats: "",
+    tfwSeats: "",
+    lateralEntrySeats: "",
+  };
+}
+
 function DepartmentManager({ token, onSessionChange }) {
   const [departments, setDepartments] = useState([]);
-  const [form, setForm] = useState({ code: "", name: "", description: "", active: true });
+  const [form, setForm] = useState(emptyDepartmentForm);
   const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -533,7 +546,7 @@ function DepartmentManager({ token, onSessionChange }) {
 
   function resetForm() {
     setEditingId(null);
-    setForm({ code: "", name: "", description: "", active: true });
+    setForm(emptyDepartmentForm());
     setError("");
     setSuccess("");
   }
@@ -577,6 +590,10 @@ function DepartmentManager({ token, onSessionChange }) {
         <label>Department code<input required maxLength={30} value={form.code} onChange={(event) => setForm({ ...form, code: event.target.value })} /></label>
         <label>Name<input required maxLength={120} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} /></label>
         <label className="staff-field-wide">Description<textarea maxLength={1000} rows={3} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} /></label>
+        <label>Regular sanctioned seats<input type="number" min="0" max="10000" step="1" value={form.regularSeats} onChange={(event) => setForm({ ...form, regularSeats: event.target.value })} /></label>
+        <label>EWS seats<input type="number" min="0" max="10000" step="1" value={form.ewsSeats} onChange={(event) => setForm({ ...form, ewsSeats: event.target.value })} /></label>
+        <label>TFW seats<input type="number" min="0" max="10000" step="1" value={form.tfwSeats} onChange={(event) => setForm({ ...form, tfwSeats: event.target.value })} /></label>
+        <label>Lateral-entry seats<input type="number" min="0" max="10000" step="1" value={form.lateralEntrySeats} onChange={(event) => setForm({ ...form, lateralEntrySeats: event.target.value })} /></label>
         {editingId !== null && <label className="staff-check"><input type="checkbox" checked={form.active} onChange={(event) => setForm({ ...form, active: event.target.checked })} /> Department active</label>}
         <div className="staff-form-actions">
           <button type="submit" className="staff-button staff-button-primary" disabled={busy}>{busy ? "Saving…" : editingId === null ? "Create department" : "Save changes"}</button>
@@ -589,9 +606,28 @@ function DepartmentManager({ token, onSessionChange }) {
         {loading && <p role="status">Loading departments…</p>}
         {departments.map((department) => (
           <article className="staff-record" key={department.id}>
-            <div><strong>{department.name} <small>({department.code})</small></strong><span>{department.description}</span><small>{department.active ? "Active" : "Inactive"}</small></div>
+            <div><strong>{department.name} <small>({department.code})</small></strong><span>{department.description}</span>
+              <small>{[
+                department.regularSeats != null && `Regular: ${department.regularSeats}`,
+                department.ewsSeats != null && `EWS: ${department.ewsSeats}`,
+                department.tfwSeats != null && `TFW: ${department.tfwSeats}`,
+                department.lateralEntrySeats != null && `Lateral: ${department.lateralEntrySeats}`,
+              ].filter(Boolean).join(" · ")}</small>
+              <small>{department.active ? "Active" : "Inactive"}</small></div>
             <div className="staff-record-actions">
-              <button type="button" className="staff-button staff-button-quiet" onClick={() => { setEditingId(department.id); setForm({ code: department.code, name: department.name, description: department.description || "", active: department.active }); }}>Edit</button>
+              <button type="button" className="staff-button staff-button-quiet" onClick={() => {
+                setEditingId(department.id);
+                setForm({
+                  code: department.code,
+                  name: department.name,
+                  description: department.description || "",
+                  active: department.active,
+                  regularSeats: department.regularSeats ?? "",
+                  ewsSeats: department.ewsSeats ?? "",
+                  tfwSeats: department.tfwSeats ?? "",
+                  lateralEntrySeats: department.lateralEntrySeats ?? "",
+                });
+              }}>Edit</button>
               {department.active && <button type="button" className="staff-button staff-button-danger" onClick={() => deactivate(department)}>Deactivate</button>}
             </div>
           </article>
